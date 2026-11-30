@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Desafio ETI: Mito ou Verdade?</title>
+<meta name="description" content="Jogo rápido da Clínica ETI sobre educação atípica e inclusão. Faça seus pontos e mande seu score pra gente!">
+<meta property="og:title" content="Desafio ETI: Mito ou Verdade?">
+<meta property="og:description" content="10 perguntas sobre educação atípica e inclusão. Quantos pontos você faz?">
+<meta name="theme-color" content="#4C4797">
+<link rel="icon" href="assets/logo.webp">
+<style>
+@font-face{font-family:Pop;src:url(assets/Poppins-SemiBold.woff) format("woff");font-weight:600;font-display:swap}
+@font-face{font-family:Pop;src:url(assets/Poppins-Bold.woff) format("woff");font-weight:700;font-display:swap}
+@font-face{font-family:Pop;src:url(assets/Poppins-ExtraBold.woff) format("woff");font-weight:800;font-display:swap}
+@font-face{font-family:Baloo;src:url(assets/Baloo-Regular.woff) format("woff");font-display:swap}
+@font-face{font-family:Kalam;src:url(assets/Kalam-Bold.woff) format("woff");font-display:swap}
+:root{--roxo:#4C4797;--roxo-luz:#6A63C0;--roxo-esc:#2D2764;--indigo:#231E5F;--verde:#78B93A;--verde-esc:#5b9128;--laranja:#EF7C1E;--laranja-esc:#b9520a;--vermelho:#E5483A;--papel:#f4f2ff;--linha:#e0dbf7}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:Pop,system-ui,sans-serif;font-weight:600;color:var(--indigo);background-color:var(--papel);
+  background-image:linear-gradient(var(--linha) 2px,transparent 2px),linear-gradient(90deg,var(--linha) 2px,transparent 2px);background-size:36px 36px;overflow-x:hidden}
+.app{position:relative;max-width:480px;min-height:100dvh;margin:0 auto;display:flex;flex-direction:column;padding:56px 18px 22px;overflow:hidden}
+.faixa-r{position:absolute;left:-20px;top:-30px;width:62%;height:54px;background:var(--indigo);border-radius:0 0 28px 0}
+.faixa-v{position:absolute;right:-20px;top:-30px;width:26%;height:54px;background:var(--verde);border-radius:0 0 0 28px}
+.tela{display:none;flex:1;flex-direction:column;position:relative;z-index:1}
+.tela.on{display:flex;animation:entra .35s ease}
+@keyframes entra{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.baloo{font-family:Baloo;text-transform:uppercase;letter-spacing:.5px;line-height:.92}
+.kalam{font-family:Kalam}
+.tag{display:inline-block;align-self:flex-start;font-weight:700;font-size:12px;letter-spacing:3px;color:#fff;background:var(--indigo);padding:5px 12px;border-radius:8px}
+.btn{appearance:none;border:0;cursor:pointer;font:inherit;font-weight:800;font-size:19px;color:#fff;background:var(--laranja);padding:16px 22px;border-radius:999px;box-shadow:0 6px 0 var(--laranja-esc);transition:transform .08s,box-shadow .08s;width:100%}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--laranja-esc)}
+.btn.v{background:var(--verde);box-shadow:0 6px 0 var(--verde-esc)}
+.btn.r{background:var(--roxo);box-shadow:0 6px 0 var(--roxo-esc)}
+.btn.claro{background:#fff;color:var(--roxo);box-shadow:0 6px 0 #c9c3ee}
+.card{background:#fff;border-radius:26px;box-shadow:0 14px 26px rgba(20,14,70,.18)}
+.logo{display:block;width:116px;margin:0 auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.2))}
+input{font:inherit;font-weight:600;font-size:18px;width:100%;padding:14px 18px;border-radius:18px;border:3px solid var(--indigo);background:#fff;color:var(--indigo);outline:none}
+input:focus{border-color:var(--laranja)}
+
+/* início */
+.capa h1{font-size:50px;color:var(--roxo);margin-top:14px}
+.capa h1 span{display:block;font-family:Kalam;text-transform:none;font-size:30px;color:var(--laranja);letter-spacing:0;line-height:1.05;margin-top:8px}
+.capa .sub{font-size:16px;line-height:1.4;margin:12px 0 0;max-width:300px;font-weight:600}
+.capa .sub b{color:var(--laranja)}
+.capa .ilus{position:absolute;right:-14px;top:4px;width:128px;transform:rotate(4deg);filter:drop-shadow(0 10px 14px rgba(35,30,95,.25))}
+.regras{margin:24px 0 18px;padding:18px 20px;display:grid;gap:10px;font-size:15px}
+.regras div{display:flex;gap:12px;align-items:center}
+.regras i{flex:none;width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-style:normal;color:#fff;font-weight:800}
+
+/* pergunta */
+.hud{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.pts{font-family:Baloo;font-size:30px;color:var(--roxo)}
+.pts small{font-family:Pop;font-weight:700;font-size:12px;letter-spacing:2px;color:var(--indigo);opacity:.7;display:block;line-height:1}
+.prog{font-weight:700;font-size:14px;background:#fff;padding:6px 14px;border-radius:999px;box-shadow:0 4px 0 var(--linha)}
+.combo{font-weight:800;font-size:13px;color:#fff;background:var(--vermelho);padding:5px 10px;border-radius:999px;visibility:hidden}
+.combo.on{visibility:visible;animation:pulsa .5s}
+@keyframes pulsa{50%{transform:scale(1.2)}}
+.tempo{height:14px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 3px var(--indigo);overflow:hidden;margin-bottom:18px}
+.tempo b{display:block;height:100%;width:100%;background:var(--verde);border-radius:999px;transition:background .3s}
+.balao{position:relative;background:#fff;border:4px solid var(--indigo);border-radius:28px;box-shadow:8px 10px 0 var(--indigo);padding:22px 22px 26px;min-height:190px;display:flex;align-items:center}
+.balao::after{content:"";position:absolute;left:46px;bottom:-30px;width:42px;height:32px;background:var(--indigo);clip-path:polygon(0 0,100% 0,8% 100%)}
+.balao p{font-family:Baloo;font-size:27px;line-height:1.08}
+.tema{font-family:Kalam;font-size:20px;color:var(--laranja);margin:0 0 10px 4px}
+.opcoes{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:44px}
+.op{appearance:none;border:0;cursor:pointer;font-family:Baloo;font-size:30px;text-transform:uppercase;color:#fff;padding:22px 8px 16px;border-radius:24px;transition:transform .08s,box-shadow .08s,opacity .2s}
+.op small{display:block;font-family:Pop;font-weight:600;font-size:12px;text-transform:none;opacity:.9;margin-top:2px}
+.op.mito{background:var(--vermelho);box-shadow:0 7px 0 #a92c20}
+.op.verdade{background:var(--verde);box-shadow:0 7px 0 var(--verde-esc)}
+.op:active{transform:translateY(5px);box-shadow:none}
+.op:disabled{opacity:.35}
+.op.certa{opacity:1;outline:5px solid var(--indigo);outline-offset:3px}
+
+/* resposta */
+.fb{position:fixed;left:0;right:0;bottom:0;z-index:5;transform:translateY(110%);transition:transform .35s cubic-bezier(.2,.9,.3,1.2)}
+.fb.on{transform:none}
+.fb .card{max-width:480px;margin:0 auto;border-radius:28px 28px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(20,14,70,.25)}
+.fb h3{font-family:Baloo;font-size:26px;line-height:1;text-transform:uppercase;display:flex;align-items:center;gap:10px}
+.fb .ganho{margin-left:auto;font-family:Pop;font-weight:800;font-size:18px;color:var(--verde-esc)}
+.fb p{font-size:15.5px;line-height:1.45;margin:8px 0 16px;font-weight:600}
+.fb p b{color:var(--laranja)}
+.fb.ok h3{color:var(--verde-esc)} .fb.erro h3{color:var(--vermelho)}
+
+/* fim */
+.fim{text-align:center;align-items:center}
+.fim .titulo{font-family:Kalam;font-size:26px;color:var(--laranja)}
+.fim .placar{font-family:Baloo;font-size:96px;color:var(--roxo);line-height:.9;margin-top:4px}
+.fim .placar small{display:block;font-family:Pop;font-weight:700;font-size:14px;letter-spacing:3px;color:var(--indigo)}
+.selo-nivel{margin:16px 0 6px;display:inline-block;font-family:Baloo;font-size:26px;text-transform:uppercase;color:#fff;background:var(--laranja);padding:10px 22px 6px;border-radius:18px;transform:rotate(-2deg);box-shadow:0 6px 0 var(--laranja-esc)}
+.fim .acertos{font-size:16px;margin:8px 0 18px}
+.fim .acoes{display:grid;gap:14px;width:100%;margin-top:14px}
+.fim .dica{font-size:14px;line-height:1.4;margin-top:16px;padding:14px 16px;text-align:left}
+.fim .dica b{color:var(--roxo)}
+.rodape{margin-top:22px;text-align:center;font-size:13px;font-weight:700;color:var(--roxo)}
+.rodape a{color:var(--roxo)}
+.conf{position:fixed;inset:0;pointer-events:none;z-index:9}
+</style></head><body>
+<div class="app">
+  <div class="faixa-r"></div><div class="faixa-v"></div>
+
+  <!-- INÍCIO -->
+  <section class="tela capa on" id="t-inicio">
+    <img class="ilus" src="assets/familia.webp" alt="">
+    <span class="tag">DESAFIO ETI</span>
+    <h1 class="baloo">Mito ou<br>verdade?<span>educação atípica<br>e inclusão</span></h1>
+    <p class="sub">São <b>10 frases</b>, algumas com pegadinha. Responda rápido, acerte em sequência e faça <b>o maior score</b>!</p>
+    <div class="card regras">
+      <div><i style="background:var(--verde)">✓</i><span>Acertou: <b>+100</b> pontos</span></div>
+      <div><i style="background:var(--laranja)">⏱</i><span>Respondeu rápido: bônus de tempo</span></div>
+      <div><i style="background:var(--vermelho)">×2</i><span>Acertos seguidos multiplicam os pontos</span></div>
+      <div><i style="background:var(--roxo)">?!</i><span>Cuidado com as <b>pegadinhas</b>: escapar vale <b>+50</b></span></div>
+    </div>
+    <input id="nome" maxlength="18" placeholder="Seu nome (vai no seu card)" autocomplete="given-name">
+    <div style="margin-top:16px"><button class="btn" id="b-jogar">Jogar agora</button></div>
+    <img class="logo" src="assets/logo.webp" alt="Clínica ETI" style="margin-top:26px">
+  </section>
+
+  <!-- PERGUNTA -->
+  <section class="tela" id="t-jogo">
+    <div class="hud">
+      <div class="pts"><small>PONTOS</small><span id="pts">0</span></div>
+      <span class="combo" id="combo">🔥 ×2</span>
+      <span class="prog" id="prog">1/10</span>
+    </div>
+    <div class="tempo"><b id="barra"></b></div>
+    <div class="tema" id="tema"></div>
+    <div class="balao"><p id="frase"></p></div>
+    <div class="opcoes">
+      <button class="op mito" data-r="mito">Mito<small>não é bem assim</small></button>
+      <button class="op verdade" data-r="verdade">Verdade<small>é isso mesmo</small></button>
+    </div>
+  </section>
+
+  <!-- FIM -->
+  <section class="tela fim" id="t-fim">
+    <span class="tag" style="align-self:center">SEU RESULTADO</span>
+    <div class="titulo" id="f-nome" style="margin-top:12px"></div>
+    <div class="placar"><span id="f-pts">0</span><small>PONTOS</small></div>
+    <div class="selo-nivel" id="f-nivel"></div>
+    <div class="acertos" id="f-acertos"></div>
+    <div class="acoes">
+      <button class="btn" id="b-card">Gerar meu card pros stories</button>
+      <button class="btn claro" id="b-de-novo">Jogar de novo</button>
+    </div>
+    <div class="card dica">📲 Poste o card nos seus stories e <b>marque @clinicaeti_presidente.dutra</b>. A gente quer ver o seu score!</div>
+  </section>
+
+  <div class="rodape"><a href="https://instagram.com/clinicaeti_presidente.dutra" target="_blank" rel="noopener">@clinicaeti_presidente.dutra</a> · Clínica ETI</div>
+</div>
+
+<div class="fb" id="fb"><div class="card">
+  <h3><span id="fb-tit"></span><span class="ganho" id="fb-ganho"></span></h3>
+  <p id="fb-txt"></p>
+  <button class="btn r" id="b-prox">Próxima</button>
+</div></div>
+<canvas class="conf" id="conf"></canvas>
+
+<script>
+// Frases revisadas: leis citadas = Lei 12.764/2012 (Berenice Piana), Lei 13.146/2015 (LBI), Lei 13.977/2020 (Romeo Mion / CIPTEA).
+const BANCO = [
+  { t: "Direitos", f: "Escola particular pode cobrar uma taxa extra para matricular um aluno com deficiência.", r: "mito",
+    e: "A Lei Brasileira de Inclusão <b>proíbe cobrar valores adicionais</b> na mensalidade ou na matrícula por causa da deficiência." },
+  { t: "Direitos", f: "Para a lei, a pessoa autista é considerada pessoa com deficiência.", r: "verdade",
+    e: "A Lei Berenice Piana (12.764/2012) garante isso <b>para todos os efeitos legais</b>." },
+  { t: "Direitos", f: "Quando for necessário, o aluno autista na sala comum tem direito a um acompanhante especializado.", r: "verdade",
+    e: "Está na Lei Berenice Piana. A necessidade é avaliada <b>caso a caso</b>." },
+  { t: "Direitos", f: "A escola pode recusar a matrícula se achar que “não está preparada”.", r: "mito",
+    e: "Recusar matrícula por causa da deficiência é proibido. <b>A escola é que precisa se preparar</b> para receber a criança." },
+  { t: "Direitos", f: "Existe uma carteira de identificação própria para a pessoa autista, a CIPTEA.", r: "verdade",
+    e: "Criada pela Lei Romeo Mion (13.977/2020), ajuda a garantir <b>atendimento prioritário</b>." },
+  { t: "Na escola", f: "Adaptar a atividade é dar vantagem para o aluno atípico.", r: "mito",
+    e: "Adaptar é <b>dar acesso</b>: o objetivo continua o mesmo, muda o caminho para chegar lá." },
+  { t: "Na escola", f: "Inclusão é responsabilidade só da professora de apoio.", r: "mito",
+    e: "Inclusão é trabalho de <b>toda a escola</b>: professores, gestão, colegas e família juntos." },
+  { t: "Na escola", f: "Uma rotina previsível ajuda muitas crianças autistas a se sentirem seguras.", r: "verdade",
+    e: "Saber o que vem depois <b>diminui a ansiedade</b>. Quadros de rotina com figuras ajudam muito." },
+  { t: "Na escola", f: "Barulho, luz forte e cheiros podem incomodar muito algumas crianças.", r: "verdade",
+    e: "É a <b>sensibilidade sensorial</b>. Um cantinho calmo ou um abafador podem fazer diferença." },
+  { t: "Comunicação", f: "Se a criança não fala, é porque ela não entende nada.", r: "mito",
+    e: "Muitas crianças <b>entendem bem mais do que falam</b> e se comunicam por gestos, olhares e figuras." },
+  { t: "Comunicação", f: "Usar figuras e pranchas de comunicação atrapalha a criança a aprender a falar.", r: "mito",
+    e: "A comunicação alternativa <b>não atrapalha a fala</b> e pode até ajudar. O importante é a criança conseguir se expressar." },
+  { t: "Comportamento", f: "Crise no autismo é birra, é falta de limite.", r: "mito",
+    e: "Uma crise costuma ser <b>sobrecarga</b>, não escolha. Acolher e diminuir os estímulos ajuda mais do que brigar." },
+  { t: "Desenvolvimento", f: "Quanto mais cedo começa o acompanhamento, melhor pode ser o desenvolvimento.", r: "verdade",
+    e: "A intervenção precoce aproveita uma fase em que o cérebro <b>aprende muito rápido</b>." },
+  { t: "Desenvolvimento", f: "Toda criança autista é igual: se você conhece uma, conhece todas.", r: "mito",
+    e: "É um <b>espectro</b>: cada criança tem o seu jeito, os seus desafios e os seus talentos." },
+  { t: "Desenvolvimento", f: "Só meninos podem ser autistas.", r: "mito",
+    e: "Meninas também são autistas. Muitas vezes <b>o diagnóstico delas demora mais</b>." },
+  { t: "Desenvolvimento", f: "Autismo é uma doença que tem cura.", r: "mito",
+    e: "Autismo não é doença, é uma <b>condição do neurodesenvolvimento</b>. Com apoio, a criança desenvolve muitas habilidades." },
+  { t: "Família", f: "A família faz parte do cuidado e pode aplicar estratégias da terapia em casa.", r: "verdade",
+    e: "Quando a família participa, o que se aprende na terapia <b>vai para a vida</b>." },
+  { t: "Família", f: "Vacina causa autismo.", r: "mito",
+    e: "Grandes estudos científicos <b>não encontraram relação</b> entre vacinas e autismo. Vacinar protege." },
+  // ---- pegadinhas: parecem verdade e são mito, ou parecem mito e são verdade ----
+  { p: 1, t: "Desenvolvimento", f: "Toda pessoa autista tem uma habilidade genial, como memória fotográfica.", r: "mito",
+    e: "Habilidades extraordinárias existem, mas <b>são raras</b>. Esperar um “gênio” coloca pressão demais na criança." },
+  { p: 1, t: "Comportamento", f: "Criança autista não gosta de abraço nem de carinho.", r: "mito",
+    e: "Muitas adoram carinho, <b>do jeito delas</b>. Algumas preferem um abraço apertado; outras, avisar antes de tocar." },
+  { p: 1, t: "Desenvolvimento", f: "Se a criança olha nos olhos, então ela não pode ser autista.", r: "mito",
+    e: "Muitas crianças autistas fazem contato visual. Um sinal isolado <b>não confirma nem descarta</b> o diagnóstico." },
+  { p: 1, t: "Comunicação", f: "Uma criança que fala muito bem também pode ser autista.", r: "verdade",
+    e: "O espectro é amplo: há crianças com <b>vocabulário rico</b> que têm dificuldade na conversa e nas relações." },
+  { p: 1, t: "Desenvolvimento", f: "Um adulto também pode receber o diagnóstico de autismo.", r: "verdade",
+    e: "Muitos adultos só descobrem depois de grandes, <b>às vezes depois do diagnóstico do filho</b>." },
+  { p: 1, t: "Comportamento", f: "Pessoa autista não sente empatia.", r: "mito",
+    e: "Sente sim. Às vezes ela <b>demonstra de outro jeito</b> ou tem dificuldade de perceber sinais sutis." },
+  { p: 1, t: "Desenvolvimento", f: "Se a criança enfileira os brinquedos, isso já é o diagnóstico de autismo.", r: "mito",
+    e: "O diagnóstico é feito por <b>profissionais, com avaliação completa</b>. Um comportamento sozinho não fecha diagnóstico." },
+  { p: 1, t: "Família", f: "O uso de celular e tablet causa autismo.", r: "mito",
+    e: "Tela <b>não causa autismo</b>. Mas o excesso pode atrapalhar o desenvolvimento de qualquer criança, então vale equilibrar." },
+  { p: 1, t: "Família", f: "O autismo acontece porque os pais foram frios ou não deram atenção.", r: "mito",
+    e: "Essa ideia antiga foi <b>descartada pela ciência</b>. Os pais não têm culpa." },
+  { p: 1, t: "Direitos", f: "A pessoa com deficiência tem direito a meia-entrada em eventos culturais e esportivos.", r: "verdade",
+    e: "A Lei da Meia-Entrada (12.933/2013) inclui a pessoa com deficiência e, <b>quando necessário, o acompanhante</b>." },
+  { p: 1, t: "Na escola", f: "O professor pode deixar o aluno autista sem fazer a prova, para ele não sofrer.", r: "mito",
+    e: "O aluno tem direito a ser avaliado, com <b>avaliação adaptada</b> quando precisar. Deixar de fora é excluir." },
+  { p: 1, t: "Comunicação", f: "Algumas crianças autistas aprendem a ler antes de conseguir conversar.", r: "verdade",
+    e: "Isso tem nome: <b>hiperlexia</b>. As letras podem até virar uma ponte para a comunicação." },
+  { p: 1, t: "Comportamento", f: "Balançar as mãos ou o corpo sempre precisa ser proibido.", r: "mito",
+    e: "Esses movimentos (estereotipias) muitas vezes <b>ajudam a criança a se regular</b>. Só pedem ajuda se causarem algum risco." },
+];
+const NIVEIS = [[0, "Começando a jornada"], [800, "Aprendiz da inclusão"], [1600, "Amigo da inclusão"], [2600, "Defensor da inclusão"], [3600, "Mestre da inclusão"]];
+const N = 10, TEMPO = 15;
+const $ = (id) => document.getElementById(id);
+let fila, i, pts, seq, acertos, t0, timer, travado;
+
+function tela(id) { document.querySelectorAll(".tela").forEach((t) => t.classList.toggle("on", t.id === id)); scrollTo(0, 0); }
+function embaralha(a) { a = a.slice(); for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; }
+
+function iniciar() {
+  try { localStorage.setItem("eti-nome", $("nome").value.trim()); } catch (e) {}
+  fila = embaralha(embaralha(BANCO.filter((q) => q.p)).slice(0, 4).concat(embaralha(BANCO.filter((q) => !q.p)).slice(0, N - 4))); i = 0; pts = 0; seq = 0; acertos = 0;
+  $("pts").textContent = 0; tela("t-jogo"); pergunta();
+}
+function pergunta() {
+  const q = fila[i]; travado = false;
+  $("prog").textContent = (i + 1) + "/" + N; $("tema").textContent = q.t; $("frase").textContent = "“" + q.f + "”";
+  document.querySelectorAll(".op").forEach((b) => { b.disabled = false; b.classList.remove("certa"); });
+  $("combo").classList.toggle("on", seq >= 2); $("combo").textContent = "🔥 ×" + mult();
+  t0 = performance.now(); cancelAnimationFrame(timer); tick();
+}
+function mult() { return seq >= 4 ? 3 : seq >= 2 ? 2 : 1; }
+function tick() {
+  const resta = Math.max(0, TEMPO - (performance.now() - t0) / 1000), b = $("barra");
+  b.style.width = (resta / TEMPO * 100) + "%";
+  b.style.background = resta < 4 ? "var(--vermelho)" : resta < 8 ? "var(--laranja)" : "var(--verde)";
+  if (resta <= 0) return responder(null);
+  timer = requestAnimationFrame(tick);
+}
+function responder(r) {
+  if (travado) return; travado = true; cancelAnimationFrame(timer);
+  const q = fila[i], resta = Math.max(0, TEMPO - (performance.now() - t0) / 1000), ok = r === q.r;
+  let ganho = 0;
+  if (ok) { seq++; acertos++; ganho = (100 + Math.round(resta * 10) + (q.p ? 50 : 0)) * mult(); pts += ganho; confete(28); vibra(30); }
+  else { seq = 0; vibra([60, 40, 60]); }
+  document.querySelectorAll(".op").forEach((b) => { b.disabled = true; if (b.dataset.r === q.r) b.classList.add("certa"); });
+  animaPts(pts);
+  const fb = $("fb"); fb.className = "fb on " + (ok ? "ok" : "erro");
+  $("fb-tit").textContent = q.p ? (ok ? "🎯 Não caiu na pegadinha!" : (r ? "😏 Era pegadinha!" : "⏱ Tempo esgotado")) : (ok ? "✅ Acertou!" : (r ? "❌ Ops!" : "⏱ Tempo esgotado"));
+  $("fb-ganho").textContent = ok ? "+" + ganho : "";
+  $("fb-txt").innerHTML = "<b>É " + q.r + ".</b> " + q.e;
+  $("b-prox").textContent = i + 1 < N ? "Próxima" : "Ver meu resultado";
+}
+function proxima() {
+  $("fb").className = "fb";
+  if (++i < N) setTimeout(pergunta, 200); else setTimeout(fim, 250);
+}
+function nivel(p) { let n = NIVEIS[0][1]; NIVEIS.forEach(([min, nome]) => { if (p >= min) n = nome; }); return n; }
+function fim() {
+  const nome = $("nome").value.trim();
+  $("f-nome").textContent = nome ? nome + ", você fez" : "Você fez";
+  $("f-nivel").textContent = nivel(pts);
+  $("f-acertos").textContent = "Acertou " + acertos + " de " + N + " frases";
+  tela("t-fim"); contar($("f-pts"), pts); if (acertos >= 7) setTimeout(() => confete(120), 300);
+  try { const rec = +localStorage.getItem("eti-recorde") || 0; if (pts > rec) localStorage.setItem("eti-recorde", pts); } catch (e) {}
+}
+function animaPts(alvo) { contar($("pts"), alvo); }
+function contar(el, alvo) {
+  const de = +el.textContent || 0, t = performance.now();
+  (function f() { const k = Math.min(1, (performance.now() - t) / 600); el.textContent = Math.round(de + (alvo - de) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); })();
+}
+function vibra(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
+
+// confete nas cores da marca
+const cv = $("conf"), cx = cv.getContext("2d"); let parts = [], rodando = false;
+function confete(n) {
+  cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio;
+  const cores = ["#4C4797", "#EF7C1E", "#78B93A", "#FFB15E", "#7C72DA"];
+  for (let k = 0; k < n; k++) parts.push({ x: innerWidth / 2 + (Math.random() - .5) * 120, y: innerHeight * .45, vx: (Math.random() - .5) * 12, vy: -Math.random() * 12 - 4,
+    r: Math.random() * 6 + 4, c: cores[k % 5], a: Math.random() * 6, va: (Math.random() - .5) * .4, vida: 90 + Math.random() * 40 });
+  if (!rodando) { rodando = true; anima(); }
+}
+function anima() {
+  cx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0); cx.clearRect(0, 0, innerWidth, innerHeight);
+  parts = parts.filter((p) => p.vida-- > 0);
+  parts.forEach((p) => { p.vy += .35; p.x += p.vx; p.y += p.vy; p.a += p.va; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.fillStyle = p.c; cx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); cx.restore(); });
+  if (parts.length) requestAnimationFrame(anima); else { rodando = false; cx.clearRect(0, 0, innerWidth, innerHeight); }
+}
+
+// ---------- card 1080x1920 para os stories ----------
+function img(src) { return new Promise((ok, erro) => { const im = new Image(); im.onload = () => ok(im); im.onerror = erro; im.src = src; }); }
+function pilula(c, txt, x, y, cor, sombra, tam) {
+  c.font = "800 " + tam + "px Pop"; const w = c.measureText(txt).width + tam * 1.6, h = tam * 1.9;
+  c.fillStyle = sombra; rr(c, x - w / 2, y + 8, w, h, h / 2); c.fill();
+  c.fillStyle = cor; rr(c, x - w / 2, y, w, h, h / 2); c.fill();
+  c.fillStyle = "#fff"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(txt, x, y + h / 2 + 2);
+}
+function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+async function gerarCard() {
+  await Promise.all(["800 40px Pop", "700 40px Pop", "40px Baloo", "40px Kalam"].map((f) => document.fonts.load(f)));
+  const [fam, logo] = await Promise.all([img("assets/familia.webp"), img("assets/logo.webp")]);
+  const W = 1080, H = 1920, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const c = cv.getContext("2d");
+  c.fillStyle = "#f4f2ff"; c.fillRect(0, 0, W, H);
+  c.strokeStyle = "#e0dbf7"; c.lineWidth = 2;
+  for (let x = 0; x < W; x += 54) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); }
+  for (let y = 0; y < H; y += 54) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+  c.fillStyle = "#231E5F"; rr(c, -40, -40, 600, 120, 40); c.fill();
+  c.fillStyle = "#78B93A"; rr(c, W - 230, -40, 270, 120, 40); c.fill();
+  // bloco roxo curvo
+  c.save(); c.beginPath(); c.moveTo(0, 1240); c.quadraticCurveTo(540, 1110, W, 1170); c.lineTo(W, H); c.lineTo(0, H); c.closePath();
+  const g = c.createRadialGradient(800, 1300, 50, 800, 1300, 700); g.addColorStop(0, "#6A63C0"); g.addColorStop(1, "#4C4797"); c.fillStyle = g; c.fill(); c.restore();
+  // rodapé
+  c.fillStyle = "#78B93A"; c.beginPath(); c.moveTo(380, 1752); c.quadraticCurveTo(760, 1692, W, 1702); c.lineTo(W, H); c.lineTo(380, H); c.fill();
+  c.fillStyle = "#231E5F"; c.beginPath(); c.moveTo(0, 1742); c.quadraticCurveTo(600, 1722, W, 1778); c.lineTo(W, H); c.lineTo(0, H); c.fill();
+  // textos
+  c.textAlign = "left"; c.textBaseline = "alphabetic";
+  c.fillStyle = "#231E5F"; rr(c, 70, 270, 300, 54, 12); c.fill();
+  c.fillStyle = "#fff"; c.font = "700 30px Pop"; c.fillText("DESAFIO ETI", 96, 308);
+  c.fillStyle = "#4C4797"; c.font = "130px Baloo"; c.fillText("MITO OU", 64, 470); c.fillText("VERDADE?", 64, 590);
+  c.fillStyle = "#EF7C1E"; c.font = "60px Kalam"; c.fillText("educação atípica", 70, 670); c.fillText("e inclusão", 70, 735);
+  c.save(); c.translate(850, 900); c.rotate(.06); c.drawImage(fam, -fam.width * .42, -fam.height * .42, fam.width * .84, fam.height * .84); c.restore();
+  const nome = $("nome").value.trim();
+  c.fillStyle = "#231E5F"; c.font = "700 44px Pop"; c.fillText(nome ? nome + " fez" : "Eu fiz", 70, 835);
+  c.fillStyle = "#4C4797"; c.font = "250px Baloo"; c.fillText(String(pts), 60, 1045);
+  c.fillStyle = "#231E5F"; c.font = "700 38px Pop"; c.fillText("PONTOS · " + acertos + "/" + N + " acertos", 74, 1105);
+  pilula(c, nivel(pts).toUpperCase(), 540, 1250, "#EF7C1E", "#b9520a", 44);
+  c.textAlign = "center"; c.fillStyle = "#fff"; c.font = "62px Kalam"; c.fillText("Você consegue me superar?", 540, 1450);
+  c.font = "700 40px Pop"; c.fillText("Jogue também e marque", 540, 1540);
+  c.fillStyle = "#FFB15E"; c.font = "800 46px Pop"; c.fillText("@clinicaeti_presidente.dutra", 540, 1610);
+  c.save(); c.translate(540, 1820); c.rotate(-.035); c.drawImage(logo, -120, -logo.height * 120 / logo.width, 240, logo.height * 240 / logo.width); c.restore();
+  return new Promise((ok) => cv.toBlob(ok, "image/png"));
+}
+async function compartilhar() {
+  const b = $("b-card"), txt = b.textContent; b.textContent = "Gerando…"; b.disabled = true;
+  try {
+    const blob = await gerarCard(), file = new File([blob], "meu-score-desafio-eti.png", { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: "Desafio ETI", text: "Fiz " + pts + " pontos no Desafio ETI! @clinicaeti_presidente.dutra" });
+    } else {
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    }
+  } catch (e) { if (e && e.name !== "AbortError") alert("Não deu para gerar o card. Tire um print desta tela 😉"); }
+  b.textContent = txt; b.disabled = false;
+}
+
+try { $("nome").value = localStorage.getItem("eti-nome") || ""; } catch (e) {}
+$("b-jogar").onclick = iniciar;
+$("b-de-novo").onclick = iniciar;
+$("b-prox").onclick = proxima;
+$("b-card").onclick = compartilhar;
+document.querySelectorAll(".op").forEach((b) => b.onclick = () => responder(b.dataset.r));
+</script>
+</body></html>
